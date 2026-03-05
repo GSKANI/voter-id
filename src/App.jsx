@@ -11,12 +11,12 @@ const mockDB = {
     { username: 'admin', password: 'admin123', role: 'admin' }
   ],
   voters: [
-    { voterId: 'V123456', phone: '+1234567890', name: 'John Doe', age: 35, email: 'john@example.com' }
+    { voterId: 'V123456', phone: '+1234567890', name: 'John Doe', age: 35, email: 'john@example.com', aadharNumber: '1234 5678 9012', address: '123 Main Street', location: 'New Delhi', marriedStatus: 'Single' }
   ],
   candidates: [
-    { id: 1, name: 'Candidate A', party: 'Progressive Party', votes: 0 },
-    { id: 2, name: 'Candidate B', party: 'Unity Alliance', votes: 0 },
-    { id: 3, name: 'Candidate C', party: 'Freedom Front', votes: 0 }
+    { id: 1, name: 'Candidate A', party: 'Progressive Party', partySymbol: '🎯', votes: 0 },
+    { id: 2, name: 'Candidate B', party: 'Unity Alliance', partySymbol: '✊', votes: 0 },
+    { id: 3, name: 'Candidate C', party: 'Freedom Front', partySymbol: '⭐', votes: 0 }
   ],
   votes: []
 };
@@ -625,9 +625,31 @@ function VoterPortal({ user, onLogout }) {
               <h4 className="text-2xl font-bold text-white">{user.name}</h4>
               <p className="text-blue-200">ID: {user.voterId}</p>
             </div>
-            <div className="space-y-2 text-white">
-              <p><strong>Age:</strong> {user.age}</p>
-              <p><strong>Phone:</strong> {user.phone}</p>
+            <div className="space-y-3 text-sm text-white">
+              <div>
+                <p className="text-blue-200 font-semibold">Age:</p>
+                <p>{user.age}</p>
+              </div>
+              <div>
+                <p className="text-blue-200 font-semibold">Phone:</p>
+                <p>{user.phone}</p>
+              </div>
+              <div>
+                <p className="text-blue-200 font-semibold">Aadhar Number:</p>
+                <p className="font-mono">{user.aadharNumber}</p>
+              </div>
+              <div>
+                <p className="text-blue-200 font-semibold">Address:</p>
+                <p>{user.address}</p>
+              </div>
+              <div>
+                <p className="text-blue-200 font-semibold">Location:</p>
+                <p>{user.location}</p>
+              </div>
+              <div>
+                <p className="text-blue-200 font-semibold">Marital Status:</p>
+                <p>{user.marriedStatus}</p>
+              </div>
               <div className="mt-4 p-3 bg-green-500/20 border border-green-500 rounded-lg">
                 <p className="text-green-200 font-semibold">✓ Verified Voter</p>
               </div>
@@ -648,12 +670,15 @@ function VoterPortal({ user, onLogout }) {
                       : 'bg-white/5 border border-white/10 hover:bg-white/10'
                   }`}
                 >
-                  <div className="w-20 h-20 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-                    <span className="text-4xl font-black text-white">{candidate.name[0]}</span>
+                  <div className="w-20 h-20 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-4xl">
+                    {candidate.partySymbol || candidate.name[0]}
                   </div>
                   <div className="flex-1">
                     <h4 className="text-xl font-bold text-white">{candidate.name}</h4>
                     <p className="text-blue-200">{candidate.party}</p>
+                    {candidate.partySymbol && (
+                      <p className="text-xs text-gray-400 mt-1">Symbol: <span className="text-2xl">{candidate.partySymbol}</span></p>
+                    )}
                   </div>
                   <div className={`w-8 h-8 rounded-full border-2 flex items-center justify-center ${
                     selectedCandidate === candidate.id
@@ -688,10 +713,10 @@ function VoterPortal({ user, onLogout }) {
 function AdminDashboard({ onLogout }) {
   const [activeTab, setActiveTab] = useState('results');
   const [voterForm, setVoterForm] = useState({
-    name: '', age: '', phone: '', email: '', voterId: ''
+    name: '', age: '', phone: '', email: '', voterId: '', aadharNumber: '', address: '', location: '', marriedStatus: ''
   });
   const [candidateForm, setCandidateForm] = useState({
-    name: '', party: ''
+    name: '', party: '', partySymbol: ''
   });
 
   const handleAddVoter = (e) => {
@@ -699,7 +724,7 @@ function AdminDashboard({ onLogout }) {
     const newVoterId = 'V' + Date.now();
     mockDB.voters.push({ ...voterForm, voterId: newVoterId });
     alert(`Voter added! Voter ID: ${newVoterId}`);
-    setVoterForm({ name: '', age: '', phone: '', email: '', voterId: '' });
+    setVoterForm({ name: '', age: '', phone: '', email: '', voterId: '', aadharNumber: '', address: '', location: '', marriedStatus: '' });
   };
 
   const handleAddCandidate = (e) => {
@@ -707,7 +732,7 @@ function AdminDashboard({ onLogout }) {
     const newId = mockDB.candidates.length + 1;
     mockDB.candidates.push({ ...candidateForm, id: newId, votes: 0 });
     alert('Candidate added successfully!');
-    setCandidateForm({ name: '', party: '' });
+    setCandidateForm({ name: '', party: '', partySymbol: '' });
   };
 
   const totalVotes = mockDB.candidates.reduce((sum, c) => sum + c.votes, 0);
@@ -759,9 +784,14 @@ function AdminDashboard({ onLogout }) {
               {results.map((candidate, index) => (
                 <div key={candidate.id} className="bg-white/5 border border-white/10 rounded-xl p-6">
                   <div className="flex items-center justify-between mb-3">
-                    <div>
-                      <h3 className="text-2xl font-bold text-white">{index + 1}. {candidate.name}</h3>
-                      <p className="text-purple-200">{candidate.party}</p>
+                    <div className="flex items-center gap-3">
+                      {candidate.partySymbol && (
+                        <div className="text-4xl">{candidate.partySymbol}</div>
+                      )}
+                      <div>
+                        <h3 className="text-2xl font-bold text-white">{index + 1}. {candidate.name}</h3>
+                        <p className="text-purple-200">{candidate.party}</p>
+                      </div>
                     </div>
                     <div className="text-right">
                       <div className="text-3xl font-black text-white">{candidate.votes}</div>
@@ -853,6 +883,58 @@ function AdminDashboard({ onLogout }) {
                     required
                   />
                 </div>
+
+                <div>
+                  <label className="block text-purple-200 mb-2 font-semibold">Aadhar Number</label>
+                  <input
+                    type="text"
+                    value={voterForm.aadharNumber}
+                    onChange={(e) => setVoterForm({...voterForm, aadharNumber: e.target.value})}
+                    className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    placeholder="Enter Aadhar number"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-purple-200 mb-2 font-semibold">Address</label>
+                  <input
+                    type="text"
+                    value={voterForm.address}
+                    onChange={(e) => setVoterForm({...voterForm, address: e.target.value})}
+                    className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    placeholder="Enter address"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-purple-200 mb-2 font-semibold">Location</label>
+                  <input
+                    type="text"
+                    value={voterForm.location}
+                    onChange={(e) => setVoterForm({...voterForm, location: e.target.value})}
+                    className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    placeholder="Enter location (city/district)"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-purple-200 mb-2 font-semibold">Marital Status</label>
+                  <select
+                    value={voterForm.marriedStatus}
+                    onChange={(e) => setVoterForm({...voterForm, marriedStatus: e.target.value})}
+                    className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    required
+                  >
+                    <option value="" className="bg-slate-900">Select marital status</option>
+                    <option value="Single" className="bg-slate-900">Single</option>
+                    <option value="Married" className="bg-slate-900">Married</option>
+                    <option value="Divorced" className="bg-slate-900">Divorced</option>
+                    <option value="Widowed" className="bg-slate-900">Widowed</option>
+                  </select>
+                </div>
               </div>
 
               <button
@@ -890,6 +972,18 @@ function AdminDashboard({ onLogout }) {
                   onChange={(e) => setCandidateForm({...candidateForm, party: e.target.value})}
                   className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500"
                   placeholder="Enter party name"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-purple-200 mb-2 font-semibold">Party Symbol</label>
+                <input
+                  type="text"
+                  value={candidateForm.partySymbol}
+                  onChange={(e) => setCandidateForm({...candidateForm, partySymbol: e.target.value})}
+                  className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  placeholder="Enter party symbol (emoji or text)"
                   required
                 />
               </div>

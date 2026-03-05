@@ -25,6 +25,13 @@ export function VoteConfirmation({ candidate, voter, onContinue }) {
               <span className="text-gray-300">Party:</span>
               <span className="text-white font-bold">{candidate.party}</span>
             </div>
+
+            {candidate.partySymbol && (
+              <div className="flex justify-between items-center pb-4 border-b border-white/20">
+                <span className="text-gray-300">Party Symbol:</span>
+                <span className="text-4xl">{candidate.partySymbol}</span>
+              </div>
+            )}
             
             <div className="flex justify-between items-center pb-4 border-b border-white/20">
               <span className="text-gray-300">Voter ID:</span>

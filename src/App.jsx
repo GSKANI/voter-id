@@ -14,9 +14,9 @@ const mockDB = {
     { voterId: 'V123456', phone: '+1234567890', name: 'John Doe', age: 35, email: 'john@example.com', aadharNumber: '1234 5678 9012', address: '123 Main Street', location: 'New Delhi', marriedStatus: 'Single' }
   ],
   candidates: [
-    { id: 1, name: 'Candidate A', party: 'Progressive Party', partySymbol: '🎯', votes: 0 },
-    { id: 2, name: 'Candidate B', party: 'Unity Alliance', partySymbol: '✊', votes: 0 },
-    { id: 3, name: 'Candidate C', party: 'Freedom Front', partySymbol: '⭐', votes: 0 }
+    { id: 1, name: 'Candidate A', party: 'Progressive Party', partySymbol: null, votes: 0 },
+    { id: 2, name: 'Candidate B', party: 'Unity Alliance', partySymbol: null, votes: 0 },
+    { id: 3, name: 'Candidate C', party: 'Freedom Front', partySymbol: null, votes: 0 }
   ],
   votes: []
 };
@@ -670,15 +670,17 @@ function VoterPortal({ user, onLogout }) {
                       : 'bg-white/5 border border-white/10 hover:bg-white/10'
                   }`}
                 >
-                  <div className="w-20 h-20 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-4xl">
-                    {candidate.partySymbol || candidate.name[0]}
+                  <div className="w-20 h-20 rounded-lg bg-white/10 flex items-center justify-center border border-white/20 overflow-hidden">
+                    {candidate.partySymbol ? (
+                      <img src={candidate.partySymbol} alt={`${candidate.party} symbol`} className="w-full h-full object-contain p-1" />
+                    ) : (
+                      <span className="text-4xl font-black text-white">{candidate.name[0]}</span>
+                    )}
                   </div>
                   <div className="flex-1">
                     <h4 className="text-xl font-bold text-white">{candidate.name}</h4>
                     <p className="text-blue-200">{candidate.party}</p>
-                    {candidate.partySymbol && (
-                      <p className="text-xs text-gray-400 mt-1">Symbol: <span className="text-2xl">{candidate.partySymbol}</span></p>
-                    )}
+                  </div>
                   </div>
                   <div className={`w-8 h-8 rounded-full border-2 flex items-center justify-center ${
                     selectedCandidate === candidate.id
@@ -716,7 +718,7 @@ function AdminDashboard({ onLogout }) {
     name: '', age: '', phone: '', email: '', voterId: '', aadharNumber: '', address: '', location: '', marriedStatus: ''
   });
   const [candidateForm, setCandidateForm] = useState({
-    name: '', party: '', partySymbol: ''
+    name: '', party: '', partySymbol: null, partySymbolPreview: null
   });
 
   const handleAddVoter = (e) => {
@@ -730,9 +732,10 @@ function AdminDashboard({ onLogout }) {
   const handleAddCandidate = (e) => {
     e.preventDefault();
     const newId = mockDB.candidates.length + 1;
-    mockDB.candidates.push({ ...candidateForm, id: newId, votes: 0 });
+    const { partySymbolPreview, ...candidateData } = candidateForm;
+    mockDB.candidates.push({ ...candidateData, id: newId, votes: 0 });
     alert('Candidate added successfully!');
-    setCandidateForm({ name: '', party: '', partySymbol: '' });
+    setCandidateForm({ name: '', party: '', partySymbol: null, partySymbolPreview: null });
   };
 
   const totalVotes = mockDB.candidates.reduce((sum, c) => sum + c.votes, 0);
@@ -786,7 +789,9 @@ function AdminDashboard({ onLogout }) {
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">
                       {candidate.partySymbol && (
-                        <div className="text-4xl">{candidate.partySymbol}</div>
+                        <div className="w-16 h-16 bg-white/10 rounded-lg flex items-center justify-center border border-white/20 overflow-hidden">
+                          <img src={candidate.partySymbol} alt={`${candidate.party} symbol`} className="w-full h-full object-contain p-1" />
+                        </div>
                       )}
                       <div>
                         <h3 className="text-2xl font-bold text-white">{index + 1}. {candidate.name}</h3>
@@ -977,15 +982,38 @@ function AdminDashboard({ onLogout }) {
               </div>
 
               <div>
-                <label className="block text-purple-200 mb-2 font-semibold">Party Symbol</label>
-                <input
-                  type="text"
-                  value={candidateForm.partySymbol}
-                  onChange={(e) => setCandidateForm({...candidateForm, partySymbol: e.target.value})}
-                  className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                  placeholder="Enter party symbol (emoji or text)"
-                  required
-                />
+                <label className="block text-purple-200 mb-2 font-semibold">Party Symbol (PNG Image)</label>
+                <div className="relative">
+                  <input
+                    type="file"
+                    accept="image/png"
+                    onChange={(e) => {
+                      const file = e.target.files[0];
+                      if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (event) => {
+                          setCandidateForm({
+                            ...candidateForm,
+                            partySymbol: event.target.result,
+                            partySymbolPreview: event.target.result
+                          });
+                        };
+                        reader.readAsDataURL(file);
+                      }
+                    }}
+                    className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-500"
+                  />
+                </div>
+                {candidateForm.partySymbolPreview && (
+                  <div className="mt-4 flex items-center gap-4">
+                    <img
+                      src={candidateForm.partySymbolPreview}
+                      alt="Party Symbol Preview"
+                      className="w-24 h-24 object-contain bg-white/10 rounded-xl p-2 border border-white/20"
+                    />
+                    <p className="text-green-300 text-sm">✓ Image selected</p>
+                  </div>
+                )}
               </div>
 
               <button

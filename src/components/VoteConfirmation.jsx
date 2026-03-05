@@ -27,9 +27,9 @@ export function VoteConfirmation({ candidate, voter, onContinue }) {
             </div>
 
             {candidate.partySymbol && (
-              <div className="flex justify-between items-center pb-4 border-b border-white/20">
+              <div className="flex items-center pb-4 border-b border-white/20">
                 <span className="text-gray-300">Party Symbol:</span>
-                <span className="text-4xl">{candidate.partySymbol}</span>
+                <img src={candidate.partySymbol} alt={`${candidate.party} symbol`} className="w-16 h-16 object-contain ml-auto" />
               </div>
             )}
             
